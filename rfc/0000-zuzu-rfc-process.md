@@ -40,7 +40,7 @@ informative:
 zuzu:
   number: 0000
   category: process
-  status: Proposed
+  status: Final
   release: "Prowl 2.3"
   created: 2026-12-04
   updated: 2026-12-04
@@ -82,7 +82,7 @@ Author:
 : The person who drafts the RFC document, and submits it to an RFC Editor.
 
 RFC Editor:
-: The person who checks format and completeness, assigns numbers, changes statuses, publish, and keeps the registries and errata. Currently the project's maintainer.
+: The person who checks format and completeness, assigns numbers, changes statuses, publishes, and keeps the registries and errata. Currently the project's maintainer.
 
 Reviewer:
 : Any reader of the RFC invited by the author or the RFC Editor to scrutinize the architecture described in the RFC.
@@ -208,7 +208,7 @@ The RFC Editor is tasked with assigning the RFC number, checking the format of t
 
 ### Reviewers {#role-reviewers}
 
-Reviewers will read the zuzu RFC and discuss errors, strengths and weaknesses. They will leave review comments on the pull request of the RFC document. Reviewers are responsible for every comment they submit, including comments produced with automated tools such as LLMs.A Standards Track RFC MUST be reviewed by at least one person other than its author before it is Accepted. While no such reviewer is available, the RFC Editor MAY accept it after the author has reviewed it in full against the acceptance checklist and at least fourteen days have passed since it became Proposed; the front matter then records the review as "self". An outside review made later is handled like any other report, through errata or a new RFC. Reviewers may be researchers, people well-versed in systems programming and future contributors.
+Reviewers will read the zuzu RFC and discuss errors, strengths and weaknesses. They will leave review comments on the pull request of the RFC document. Reviewers are responsible for every comment they submit, including comments produced with automated tools such as LLMs. A Standards Track RFC MUST be reviewed by at least one person other than its author before it is Accepted. While no such reviewer is available, the RFC Editor MAY accept it after the author has reviewed it in full against the acceptance checklist and at least fourteen days have passed since it became Proposed; the front matter then records the review as "self". An outside review made later is handled like any other report, through errata or a new RFC. Reviewers may be researchers, people well-versed in systems programming and future contributors.
 
 # Document Format {#format}
 
