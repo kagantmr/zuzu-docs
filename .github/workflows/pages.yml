@@ -72,14 +72,14 @@ jobs:
           pip install "xml2rfc[pdf]"
 
           # The fonts xml2rfc's PDF output expects, per `xml2rfc --pdf-help`.
-          fonts_url=$(curl -fsSL https://api.github.com/repos/ietf-tools/xml2rfc-fonts/releases/latest \
-            | python3 -c "import json, sys; data = json.load(sys.stdin); print(next(a['browser_download_url'] for a in data['assets'] if a['name'].endswith('.tar.gz')))")
-          mkdir -p "$HOME/.local/share/fonts" rfc-fonts
-          curl -fsSL "$fonts_url" -o rfc-fonts.tar.gz
-          tar -xzf rfc-fonts.tar.gz -C rfc-fonts
-          find rfc-fonts \( -iname '*.ttf' -o -iname '*.otf' \) -exec cp {} "$HOME/.local/share/fonts/" \;
+          # the noto and roboto_mono directories of ietf-tools/xml2rfc-fonts.
+          git clone --depth 1 https://github.com/ietf-tools/xml2rfc-fonts.git rfc-fonts
+          mkdir -p "$HOME/.local/share/fonts"
+          find rfc-fonts/noto rfc-fonts/roboto_mono \( -iname '*.ttf' -o -iname '*.otf' \) \
+            -exec cp {} "$HOME/.local/share/fonts/" \;
           fc-cache -f
-          rm -rf rfc-fonts rfc-fonts.tar.gz
+          fc-list | grep -qi 'roboto mono' || { echo "::error::Roboto Mono not installed"; exit 1; }
+          rm -rf rfc-fonts
 
       - name: Build RFCs
         run: |
