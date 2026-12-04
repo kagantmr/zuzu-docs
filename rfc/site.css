@@ -250,3 +250,17 @@ tr:nth-child(2n + 1) > td {
     overflow-x: auto;
   }
 }
+
+/* Code blocks: xml2rfc gives <pre> a fixed near-white background, which is
+   unreadable in dark mode. Use the docs site's code colours instead. */
+pre {
+  background-color: #f4f4f4;
+  color: var(--zz-text);
+  border: 1px solid var(--zz-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  pre {
+    background-color: #222222;
+  }
+}
