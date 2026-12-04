@@ -115,6 +115,7 @@ nav:
       - Source tree: internals/source-tree.md
       - Kernel design: internals/kernel.md
       - Documentation rules: internals/docs.md
+  - RFCs: https://zuzukernel.com/rfc/
   - Project:
       - project/index.md
       - Versioning: project/versioning.md

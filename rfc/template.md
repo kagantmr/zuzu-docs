@@ -52,9 +52,9 @@ TODO: two or three sentences saying what this RFC defines or describes.
 # Introduction {#intro}
 
 {::comment}
-The problem before the solution: what is missing or wrong today, and who
-is affected. Experimental RFCs: state the goal and the exit criteria here.
-An RFC that updates or obsoletes another says what changes and why.
+What is missing or wrong today, and who
+is affected. For experimental RFCs, state the goal and the exit criteria here.
+An RFC that updates or obsoletes another must specify what changes and why the change was made.
 {:/comment}
 
 TODO.
@@ -66,15 +66,15 @@ TODO.
 {::comment}
 Keep the boilerplate only if the RFC uses BCP 14 keywords (Standards
 Track, Experimental, and Process RFCs that bind people). Define any term
-a reader might not know; terms defined in zuzu RFC 0000 need not be
+a reader might not know. Terms defined in zuzu RFC 0000 need not be
 repeated.
 {:/comment}
 
 # Specification {#spec}
 
 {::comment}
-The substance. Split it into subsections as needed. Each normative rule
-gets a requirement identifier (zuzu RFC 0000, Requirement Identifiers),
+The substance of the document. Split it into subsections as needed. Each normative rule
+must have a requirement identifier (zuzu RFC 0000, Requirement Identifiers)
 written as a definition-list term, with a blank line between rules.
 Give an example for every rule that is not obvious.
 
@@ -84,16 +84,16 @@ and may end with a "Known Issues" subsection.
 
 ## TODO: First Topic {#spec-first}
 
-[PREFIX-1]
+\[PREFIX-1\]
 : TODO: rule text, using BCP 14 keywords.
 
-[PREFIX-2]
+\[PREFIX-2\]
 : TODO: rule text.
 
 # Rationale and Alternatives {#rationale}
 
 {::comment}
-Why the design is the way it is. One paragraph per question. List the
+Why the design is the way it is, in one paragraph per question. List the
 alternatives considered and why each was rejected.
 {:/comment}
 
@@ -102,8 +102,8 @@ TODO.
 # Compatibility {#compatibility}
 
 {::comment}
-What changes for existing programs and for the ABI; what an older program
-sees. Experimental RFCs: what breaks if this is withdrawn.
+What changes for existing programs and for the ABI and what an older program
+sees. Experimental RFCs must specify what breaks if this is withdrawn.
 {:/comment}
 
 TODO.
@@ -111,7 +111,7 @@ TODO.
 # Performance Considerations {#performance}
 
 {::comment}
-Costs, with measurements where they exist, and whether each operation is
+Costs, with measurements where they exist and whether each operation is
 bounded.
 {:/comment}
 

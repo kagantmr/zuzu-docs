@@ -37,6 +37,17 @@ informative:
     author:
       - org: "The Rust Project"
     date: false
+zuzu:
+  number: 0000
+  category: process
+  status: Proposed
+  release: "Prowl 2.3"
+  created: 2026-12-04
+  updated: 2026-12-04
+  updates: []
+  obsoletes: []
+  superseded-by:
+  review: self
 
 ---
 
@@ -71,7 +82,7 @@ Author:
 : The person who drafts the RFC document, and submits it to an RFC Editor.
 
 RFC Editor:
-: The person who must check format and completeness, assign numbers, change statuses, publish, and keep the registries and errata. Currently the project's maintainer.
+: The person who checks format and completeness, assigns numbers, changes statuses, publish, and keeps the registries and errata. Currently the project's maintainer.
 
 Reviewer:
 : Any reader of the RFC invited by the author or the RFC Editor to scrutinize the architecture described in the RFC.
@@ -91,8 +102,8 @@ Knead:
 Pounce:
 : Codename for the v4.x versions of the zuzu kernel (planned).
 
-User-space:
-: Domain of execution less privileged the kernel that uses the interfaces offered by the kernel.
+User space:
+: Domain of execution less privileged than the kernel that uses the interfaces offered by the kernel.
 
 ABI:
 : Short for Application Binary Interface, it is the binary-level contract between user space and the kernel for system-call numbers, register conventions, data layouts and error codes.
@@ -144,7 +155,7 @@ Experimental zuzu RFCs are designs implemented to learn from them, and they may 
 
 ## Numbering {#numbering}
 
-The numbering of RFCs are four-digit and increase monotonically starting with this document as 0000. They are assigned in increasing order by the RFC Editor when a draft is opened. A number is never reused, including for Rejected and Withdrawn RFCs. The category and release are recorded in the front matter, not in the number.
+RFC numbers are four digits long and increase monotonically starting with this document as 0000. They are assigned in increasing order by the RFC Editor when a draft is opened. A number is never reused, including for Rejected and Withdrawn RFCs. The category and release are recorded in the front matter, not in the number.
 
 ## Statuses {#statuses}
 
@@ -158,10 +169,10 @@ Accepted:
 : Agreed. Implementation may be merged and for Standards Track, the text is frozen apart from fixes found while implementing.
 
 Final:
-: Implemented in a release (Standards Track or Experimental) or published as is (Informational and Process). The text will never be changed again, and corrections go into errata.
+: Implemented in a release (Standards Track) or published as is (Informational and Process). The text will never be changed again, and corrections go into errata.
 
 Rejected:
-: Reviewers have declined this RFC, kept with the reason.
+: Declined by the RFC Editor after review and kept, with the reason recorded.
 
 Withdrawn:
 : Abandoned by its author, or Experimental but not promoted before its deadline.
@@ -197,7 +208,7 @@ The RFC Editor is tasked with assigning the RFC number, checking the format of t
 
 ### Reviewers {#role-reviewers}
 
-Reviewers will read the zuzu RFC and discuss errors, strengths and weaknesses. They will leave review comments on the pull request of the RFC document. Reviewers are responsible for every comment they submit, including comments produced with automated tools such as LLMs. A Standards Track RFC must be reviewed by at least one person before they are Accepted. Reviewers may be researchers, people well-versed in systems programming and future contributors.
+Reviewers will read the zuzu RFC and discuss errors, strengths and weaknesses. They will leave review comments on the pull request of the RFC document. Reviewers are responsible for every comment they submit, including comments produced with automated tools such as LLMs.A Standards Track RFC MUST be reviewed by at least one person other than its author before it is Accepted. While no such reviewer is available, the RFC Editor MAY accept it after the author has reviewed it in full against the acceptance checklist and at least fourteen days have passed since it became Proposed; the front matter then records the review as "self". An outside review made later is handled like any other report, through errata or a new RFC. Reviewers may be researchers, people well-versed in systems programming and future contributors.
 
 # Document Format {#format}
 
@@ -280,6 +291,7 @@ Every zuzu RFC contains the sections its category requires:
 | Section | Standards Track | Informational | Process | Experimental |
 |---|---|---|---|---|
 | Introduction | required | required | required | required |
+| Conventions and Definitions | if it uses BCP 14 | if it uses BCP 14 | if it uses BCP 14 | if it uses BCP 14 |
 | Specification (main body) | required | required | required | required |
 | Rationale and Alternatives | required | recommended | required | required |
 | Compatibility | required | if relevant | - | required |
@@ -293,6 +305,10 @@ Every zuzu RFC contains the sections its category requires:
 Introduction:
 : What the RFC is about and why it is needed. Experimental RFCs also state
   their goal and exit criteria here ({{cat-exp}}).
+
+Conventions and Definitions:
+: The BCP 14 boilerplate, when the RFC uses its keywords, and definitions of
+  terms a reader may not know.
 
 Specification:
 : The substance: the rules, behaviour or process the RFC defines or
@@ -342,7 +358,7 @@ RFCs can cite it precisely.
   definition-list term:
 
 ~~~ markdown
-[TASK-7]
+\[TASK-7\]
 : ManageTask(KILL, task, code) MUST fail with ERR_NOPERM unless the
   handle has CNTL.
 ~~~
@@ -409,7 +425,7 @@ it.
 
 Each release of zuzu-docs is archived with a Digital Object Identifier
 (DOI), so that RFCs remain citable independent of the website. The RFC
-Editor should make a release whenever an RFC becomes Final or Superseded  and the
+Editor should make a release whenever an RFC becomes Final or Superseded, and the
 archive service assigns that release its own DOI. A citation names the RFC
 by number and title and gives the DOI of the release that contains the
 cited version.
@@ -523,6 +539,7 @@ rest. The template is not part of this document, so that it can be kept up
 to date without a new RFC; it MUST NOT contradict this document.
 
 # Acknowledgments {#acknowledgments}
+{:numbered="false"}
 
 The process borrows its format and much of its structure from the IETF
 RFC series, and ideas from the Python PEP process {{PEP1}} and the Rust

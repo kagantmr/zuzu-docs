@@ -51,6 +51,60 @@ jobs:
           JEKYLL_ENV: production
         run: bundle exec jekyll build --baseurl /1.x --destination ../_site/1.x
 
+      - name: Cache kramdown-rfc reference cache
+        uses: actions/cache@v4
+        with:
+          path: .refcache
+          key: refcache-${{ hashFiles('rfc/**/*.md') }}
+          restore-keys: |
+            refcache-
+
+      - name: Install RFC toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          # Pango + fontconfig are what WeasyPrint's docs require for PDF
+          # output: https://doc.courtbouillon.org/weasyprint/stable/first_steps.html
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 libpangoft2-1.0-0 python3-cffi python3-brotli fontconfig
+
+          gem install kramdown-rfc --no-document
+          pip install "xml2rfc[pdf]"
+
+          # The fonts xml2rfc's PDF output expects, per `xml2rfc --pdf-help`.
+          fonts_url=$(curl -fsSL https://api.github.com/repos/ietf-tools/xml2rfc-fonts/releases/latest \
+            | python3 -c "import json, sys; data = json.load(sys.stdin); print(next(a['browser_download_url'] for a in data['assets'] if a['name'].endswith('.tar.gz')))")
+          mkdir -p "$HOME/.local/share/fonts" rfc-fonts
+          curl -fsSL "$fonts_url" -o rfc-fonts.tar.gz
+          tar -xzf rfc-fonts.tar.gz -C rfc-fonts
+          find rfc-fonts \( -iname '*.ttf' -o -iname '*.otf' \) -exec cp {} "$HOME/.local/share/fonts/" \;
+          fc-cache -f
+          rm -rf rfc-fonts rfc-fonts.tar.gz
+
+      - name: Build RFCs
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p _site/rfc
+          for src in rfc/[0-9][0-9][0-9][0-9]-*.md; do
+            name=$(basename "$src")
+            number=${name%%-*}
+            echo "== Building zuzu RFC $number from $src =="
+            outdir="_site/rfc/$number"
+            mkdir -p "$outdir"
+            kramdown-rfc "$src" > "$number.xml"
+            xml2rfc "$number.xml" --text --html --pdf -p "$outdir"
+            for ext in txt html pdf; do
+              if [ ! -s "$outdir/$number.$ext" ]; then
+                echo "::error::xml2rfc did not produce $outdir/$number.$ext for RFC $number"
+                exit 1
+              fi
+            done
+            mv "$outdir/$number.html" "$outdir/index.html"
+            rm -f "$number.xml"
+          done
+          python tools/rfc_site.py --rfc-dir rfc --site-dir _site/rfc
+
       - name: Version list and redirect
         run: |
           cat > _site/versions.json <<'EOF'
