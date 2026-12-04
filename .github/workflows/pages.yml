@@ -103,6 +103,8 @@ jobs:
             mv "$outdir/$number.html" "$outdir/index.html"
             rm -f "$number.xml"
           done
+          cp docs/assets/favicon.png _site/rfc/favicon.png
+          cp rfc/site.css _site/rfc/site.css
           python tools/rfc_site.py --rfc-dir rfc --site-dir _site/rfc
 
       - name: Version list and redirect

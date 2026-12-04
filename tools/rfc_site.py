@@ -16,6 +16,12 @@ import markdown
 import yaml
 
 VALID_CATEGORIES = {"standards-track", "informational", "process", "experimental"}
+CATEGORY_DISPLAY = {
+    "standards-track": "Standards Track",
+    "informational": "Informational",
+    "process": "Process",
+    "experimental": "Experimental",
+}
 VALID_STATUSES = {
     "Draft",
     "Proposed",
@@ -62,6 +68,12 @@ def stringify(value) -> str:
     return str(value)
 
 
+def number_str(value) -> str:
+    """Stringify a zuzu RFC number-like value, restoring zero-padding."""
+    s = stringify(value)
+    return s.zfill(4) if s.isdigit() else s
+
+
 def load_front_matter(path: Path) -> dict:
     text = path.read_text()
     if not text.startswith("---\n"):
@@ -95,7 +107,7 @@ def load_rfcs(rfc_dir: Path):
 
         zuzu = data["zuzu"]
         file_number = path.name.split("-", 1)[0]
-        number = stringify(zuzu.get("number"))
+        number = number_str(zuzu.get("number"))
         if number != file_number:
             errors.append(
                 f'{path}: zuzu.number "{number}" does not match the filename '
@@ -131,7 +143,11 @@ def load_rfcs(rfc_dir: Path):
                 "category": category,
                 "status": status,
                 "release": stringify(zuzu.get("release")),
-                "superseded_by": stringify(zuzu.get("superseded-by")) or None,
+                "created": stringify(zuzu.get("created")),
+                "updated": stringify(zuzu.get("updated")),
+                "updates": [number_str(v) for v in (zuzu.get("updates") or [])],
+                "obsoletes": [number_str(v) for v in (zuzu.get("obsoletes") or [])],
+                "superseded_by": number_str(zuzu.get("superseded-by")) or None,
                 "path": path,
             }
         )
@@ -141,34 +157,63 @@ def load_rfcs(rfc_dir: Path):
     return rfcs, []
 
 
+def rfc_link(number: str, by_number: dict) -> str:
+    target = by_number.get(number)
+    label = f"zuzu RFC {number}"
+    if target:
+        label += f' ("{target["title"]}")'
+    return f'<a href="/rfc/{number}/">{html.escape(label)}</a>'
+
+
+def render_topbar(rfc: dict | None) -> str:
+    links = ['<a href="/2.x/">Documentation</a>']
+    if rfc is not None:
+        number = rfc["number"]
+        links.append(f'<a href="/rfc/{number}/{number}.txt">.txt</a>')
+        links.append(f'<a href="/rfc/{number}/{number}.pdf">.pdf</a>')
+    return (
+        '<header class="zz-topbar">'
+        '<a class="zz-topbar-brand" href="/rfc/">'
+        '<img src="/rfc/favicon.png" alt="">zuzu RFCs</a>'
+        '<nav class="zz-topbar-links">' + "".join(links) + "</nav>"
+        "</header>"
+    )
+
+
+def render_rfc_number(rfc: dict) -> str:
+    return f'<p class="zz-rfc-number">zuzu RFC {rfc["number"]}</p>'
+
+
 def render_errata(errata_path: Path) -> str:
     if not errata_path.exists():
         return ""
     body = markdown.markdown(errata_path.read_text())
-    return (
-        '<section id="zuzu-errata" '
-        'style="margin:1.5em 0;padding:0.75em 1em;border:1px solid #888;'
-        'border-radius:4px;">'
-        "<h2>Errata</h2>"
-        f"{body}"
-        "</section>"
-    )
+    return f'<section class="zz-errata"><h2>Errata</h2>{body}</section>'
 
 
-def render_meta(rfc: dict) -> str:
-    parts = [
-        f"<strong>Category:</strong> {html.escape(rfc['category'])}",
-        f"<strong>Status:</strong> {html.escape(rfc['status'])}",
+def render_meta(rfc: dict, by_number: dict) -> str:
+    items = [
+        ("Category", html.escape(CATEGORY_DISPLAY[rfc["category"]])),
+        ("Status", html.escape(rfc["status"])),
     ]
     if rfc["release"]:
-        parts.append(f"<strong>Release:</strong> {html.escape(rfc['release'])}")
-    return (
-        '<div id="zuzu-meta" '
-        'style="margin:1em 0;padding:0.6em 1em;border:1px solid #888;'
-        'border-radius:4px;font-size:0.95em;">'
-        + " &nbsp;&nbsp; ".join(parts)
-        + "</div>"
-    )
+        items.append(("Release", html.escape(rfc["release"])))
+    if rfc["created"]:
+        items.append(("Created", html.escape(rfc["created"])))
+    if rfc["updated"]:
+        items.append(("Updated", html.escape(rfc["updated"])))
+    if rfc["updates"]:
+        items.append(
+            ("Updates", ", ".join(rfc_link(n, by_number) for n in rfc["updates"]))
+        )
+    if rfc["obsoletes"]:
+        items.append(
+            ("Obsoletes", ", ".join(rfc_link(n, by_number) for n in rfc["obsoletes"]))
+        )
+    if rfc["superseded_by"]:
+        items.append(("Superseded by", rfc_link(rfc["superseded_by"], by_number)))
+    chips = "".join(f"<li><strong>{label}</strong>{value}</li>" for label, value in items)
+    return f'<ul class="zz-meta">{chips}</ul>'
 
 
 def render_banner(rfc: dict, by_number: dict) -> str:
@@ -176,66 +221,83 @@ def render_banner(rfc: dict, by_number: dict) -> str:
         return ""
     message = f"This RFC's status is <strong>{html.escape(rfc['status'])}</strong>."
     if rfc["status"] == "Superseded" and rfc["superseded_by"]:
-        target_number = rfc["superseded_by"]
-        target = by_number.get(target_number)
-        label = f"zuzu RFC {target_number}"
-        if target:
-            label += f' ("{target["title"]}")'
-        message += (
-            f' It is superseded by <a href="/rfc/{target_number}/">'
-            f"{html.escape(label)}</a>."
-        )
-    return (
-        '<div id="zuzu-status-banner" '
-        'style="margin:1em 0;padding:0.75em 1em;background:#fff3cd;'
-        'color:#664d03;border:1px solid #cc9900;border-radius:4px;">'
-        f"{message}</div>"
-    )
+        message += f" It is superseded by {rfc_link(rfc['superseded_by'], by_number)}."
+    return f'<div class="zz-status-banner">{message}</div>'
 
 
 def annotate_html(html_path: Path, rfc: dict, by_number: dict, errata_path: Path) -> None:
     text = html_path.read_text()
+
+    text = re.sub(
+        r"<title>.*?</title>",
+        f'<title>{html.escape("zuzu RFC " + rfc["number"] + ": " + rfc["title"])}</title>',
+        text,
+        count=1,
+        flags=re.S,
+    )
+
+    text = text.replace(
+        "</head>", '<link rel="stylesheet" href="/rfc/site.css"></head>', 1
+    )
+
+    text = re.sub(
+        r"<body[^>]*>",
+        lambda m: m.group(0) + render_topbar(rfc),
+        text,
+        count=1,
+    )
+
     match = re.search(r"<h1[^>]*>.*?</h1>", text, re.S)
     if not match:
         raise RfcError(f"{html_path}: could not find the <h1> title to annotate")
-    insertion = render_banner(rfc, by_number) + render_meta(rfc) + render_errata(errata_path)
-    text = text[: match.end()] + insertion + text[match.end() :]
+    after = (
+        render_banner(rfc, by_number)
+        + render_meta(rfc, by_number)
+        + render_errata(errata_path)
+    )
+    text = text[: match.start()] + render_rfc_number(rfc) + text[match.start() : match.end()] + after + text[match.end() :]
+
     html_path.write_text(text)
 
 
 def write_index(site_dir: Path, rfcs: list) -> None:
     rows = []
     for rfc in sorted(rfcs, key=lambda r: r["number"], reverse=True):
+        number = rfc["number"]
         rows.append(
             "<tr>"
-            f'<td><a href="/rfc/{rfc["number"]}/">{rfc["number"]}</a></td>'
-            f'<td><a href="/rfc/{rfc["number"]}/">{html.escape(rfc["title"])}</a></td>'
-            f"<td>{html.escape(rfc['category'])}</td>"
-            f"<td>{html.escape(rfc['status'])}</td>"
+            f'<td><a href="/rfc/{number}/">{number}</a></td>'
+            f'<td><a href="/rfc/{number}/">{html.escape(rfc["title"])}</a></td>'
+            f"<td>{html.escape(CATEGORY_DISPLAY[rfc['category']])}</td>"
+            f'<td><span class="zz-status">{html.escape(rfc["status"])}</span></td>'
             f"<td>{html.escape(rfc['release'])}</td>"
-            f'<td><a href="/rfc/{rfc["number"]}/{rfc["number"]}.txt">.txt</a></td>'
+            f"<td>{html.escape(rfc['updated'])}</td>"
+            f'<td><a href="/rfc/{number}/{number}.txt">.txt</a> '
+            f'<a href="/rfc/{number}/{number}.pdf">.pdf</a></td>'
             "</tr>"
         )
     page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>zuzu RFCs</title>
-<style>
-body {{ font-family: sans-serif; max-width: 60em; margin: 2em auto; padding: 0 1em; }}
-table {{ border-collapse: collapse; width: 100%; }}
-th, td {{ border: 1px solid #ccc; padding: 0.4em 0.6em; text-align: left; }}
-th {{ background: #f0f0f0; }}
-</style>
+<link rel="stylesheet" href="/rfc/site.css">
 </head>
 <body>
+{render_topbar(None)}
+<div class="zz-index">
 <h1>zuzu RFCs</h1>
+<p class="zz-index-intro">zuzu RFCs record the design of the zuzu microkernel; see
+<a href="/rfc/0000/">zuzu RFC 0000</a> for what a zuzu RFC is and how this list is
+built.</p>
 <table>
-<thead><tr><th>Number</th><th>Title</th><th>Category</th><th>Status</th><th>Release</th><th></th></tr></thead>
+<thead><tr><th>Number</th><th>Title</th><th>Category</th><th>Status</th><th>Release</th><th>Updated</th><th></th></tr></thead>
 <tbody>
 {"".join(rows)}
 </tbody>
 </table>
+</div>
 </body>
 </html>
 """
