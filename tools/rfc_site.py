@@ -240,12 +240,18 @@ def annotate_html(html_path: Path, rfc: dict, by_number: dict, errata_path: Path
         "</head>", '<link rel="stylesheet" href="/rfc/site.css"></head>', 1
     )
 
+    # xml2rfc reserves space for the floating table of contents with
+    # asymmetric padding on <body> (see rfc/site.css), which would stop the
+    # full-bleed top bar from centering correctly. Wrapping everything after
+    # the top bar in .zz-content lets that padding move there instead, so
+    # <body> itself stays full-width and symmetric.
     text = re.sub(
         r"<body[^>]*>",
-        lambda m: m.group(0) + render_topbar(rfc),
+        lambda m: m.group(0) + render_topbar(rfc) + '<div class="zz-content">',
         text,
         count=1,
     )
+    text = text.replace("</body>", "</div></body>", 1)
 
     match = re.search(r"<h1[^>]*>.*?</h1>", text, re.S)
     if not match:

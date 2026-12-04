@@ -65,9 +65,20 @@ h4,
 h5,
 h6 {
   font-family: var(--zz-sans);
+  color: var(--zz-text);
 }
 
-a {
+/* xml2rfc wraps every heading in a self-referencing link and colours it
+   directly (a[href].selfRef), which otherwise stays #222 regardless of
+   theme and goes near-invisible on a dark background. */
+a[href].selfRef {
+  color: var(--zz-text);
+}
+
+/* xml2rfc's own `a[href]{color:#22e}` rule outranks a plain `a` selector
+   on specificity, so matching its specificity here is what actually lets
+   our link colour (and its dark-mode value) take effect. */
+a[href] {
   color: var(--zz-link);
 }
 
@@ -95,26 +106,59 @@ tr:nth-child(2n + 1) > td {
   background-color: transparent;
 }
 
-/* top bar: logo, "zuzu RFCs", "Documentation", and (on RFC pages) .txt/.pdf */
+/* table of contents: xml2rfc hardcodes a white box (#toc{background:white}
+   has ID specificity, so it needs matching specificity to override). */
+#toc {
+  background-color: var(--zz-bg-nav);
+  border: 1px solid var(--zz-border);
+}
+
+#toc h2 {
+  border-bottom-color: var(--zz-border);
+}
+
+/* xml2rfc reserves space for its floating table of contents with asymmetric
+   padding on <body> at >=1024px (padding-left:1.5em, padding-right:29em).
+   Moving that padding onto .zz-content instead keeps <body> symmetric, so
+   the full-bleed top bar below centers correctly at every width; .zz-content
+   doesn't exist on the index page, so this has no effect there. */
+@media screen and (min-width: 1024px) {
+  body {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .zz-content {
+    padding-left: 1.5em;
+    padding-right: 29em;
+  }
+}
+
+/* top bar: logo, "zuzu RFCs", "Documentation", and (on RFC pages) .txt/.pdf.
+   Full-bleed regardless of the page's own content width, so it matches
+   between RFC pages (xml2rfc's narrower text column) and the index. This
+   only centers correctly because <body> is kept symmetric above. */
 .zz-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75em 1.5em;
-  margin: 0 0 1.5em;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) 1.5em;
   padding: 0.5em 1em;
+  box-sizing: border-box;
   background: var(--zz-bg-nav);
   border-bottom: 1px solid var(--zz-border);
   font-family: var(--zz-sans);
   font-size: 0.85em;
 }
 
-.zz-topbar a {
+.zz-topbar a[href] {
   text-decoration: none;
 }
 
-.zz-topbar a:hover {
+.zz-topbar a[href]:hover {
   text-decoration: underline;
 }
 
@@ -149,7 +193,6 @@ tr:nth-child(2n + 1) > td {
   font-size: 0.85em;
   font-weight: bold;
   color: var(--zz-dim);
-  text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
