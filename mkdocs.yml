@@ -84,10 +84,11 @@ nav:
       - Types: reference/types.md
       - Errors: reference/errors.md
       - Syspage: reference/syspage.md
-      - Sync primitives:
-          - Zone: reference/sync/zone.md
-          - Semaphore: reference/sync/sem.md
-          - Condition variable: reference/sync/cv.md
+      - Tasks and sync (ztask):
+          - Tasks: reference/ztask/ztask.md
+          - Zone: reference/ztask/zone.md
+          - Semaphore: reference/ztask/sem.md
+          - Condition variable: reference/ztask/cv.md
       - Libraries: reference/lib/index.md
       - Syscall ABI: reference/abi.md
       - Binary formats:

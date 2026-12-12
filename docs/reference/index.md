@@ -7,5 +7,5 @@
 
 - [Syscalls](syscalls/index.md): every function in `<zuzu/zuzu.h>`
 - [Types](types.md), [Errors](errors.md), [Syspage](syspage.md)
-- [Sync primitives](sync/zone.md), [Libraries](lib/index.md)
+- [Tasks and sync](ztask/ztask.md), [Libraries](lib/index.md)
 - [Syscall ABI](abi.md) and [binary formats](formats/index.md) (hand-written)
