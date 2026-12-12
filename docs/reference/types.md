@@ -5,7 +5,7 @@
 Common types for zlibc and the zuzu kernel.
 
 ```c
-#include <types.h>
+#include <zuzu/types.h>
 ```
 
 ## Types
@@ -222,8 +222,8 @@ Arguments required to map a DMA buffer.
 |---|---|---|
 | `entry` | `void *` | Entry point for the Task. |
 | `sp` | `void *` | Stack point for the Task. Must be mapped. |
-| `r0` | [`Register`](../internals/arch/arm/include/arch_impl/regs.md#register) | First initial register value for the Task. |
-| `r1` | [`Register`](../internals/arch/arm/include/arch_impl/regs.md#register) | Second initial register value for the Task. |
+| `r0` | [`Register`](lib/zuzu/arch/regs.md#register) | First initial register value for the Task. |
+| `r1` | [`Register`](lib/zuzu/arch/regs.md#register) | Second initial register value for the Task. |
 
 ### `PortWaitResult` { #portwaitresult }
 

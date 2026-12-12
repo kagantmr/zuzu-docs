@@ -12,7 +12,7 @@ Type-safe growable arrays, generated per element type by DEFINE_VEC().
 
 | Name | Value | Description |
 |---|---|---|
-| <a id="vec_alloc"></a>`VEC_ALLOC(sz)` |  | Allocates zeroed memory: KZAlloc() in the kernel, malloc() in userspace. |
+| <a id="vec_alloc"></a>`VEC_ALLOC(sz)` |  | Allocates memory with malloc(); define it before including this header to use another allocator. |
 | <a id="vec_free"></a>`VEC_FREE(ptr)` |  | Frees memory from VEC_ALLOC(). |
 | <a id="vec_alloc_t"></a>`VEC_ALLOC_T(type, count)` |  | Allocates an array of `count` elements of `type`. |
 | <a id="vec_initial_cap"></a>`VEC_INITIAL_CAP` | `16` | Capacity of a new vector. |

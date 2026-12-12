@@ -36,7 +36,7 @@ Initialize the interrupt subsystem.
 bool ArchIrqRegister(uint32_t irq_id, IrqHandler handler, void *ctx);
 ```
 
-[Register](../../arm/include/arch_impl/regs.md#register) a handler for an interrupt.
+[Register](../../../../reference/lib/zuzu/arch/regs.md#register) a handler for an interrupt.
 
 | Parameter | Direction | Description |
 |---|---|---|
