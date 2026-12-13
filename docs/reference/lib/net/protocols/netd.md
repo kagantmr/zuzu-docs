@@ -12,7 +12,7 @@ netd's service protocol: driver handshake, interface queries and interface confi
 
 | Name | Value | Description |
 |---|---|---|
-| <a id="netd_if_f_settable"></a>`NETD_IF_F_SETTABLE` | `(NETD_IF_F_DHCP \| NETD_IF_F_FORWARD)` | Flags NETD_IF_SET_FLAGS may change. |
+| <a id="netd_if_f_settable"></a>`NETD_IF_F_SETTABLE` |  | Flags NETD_IF_SET_FLAGS may change. |
 
 ## Enumerations
 
@@ -68,7 +68,7 @@ Interface flags, as NetdNetif.flags reports them and NETD_IF_SET_FLAGS changes t
 |---|---|---|
 | `NETD_IF_F_DHCP` | `1` | A DHCP client configures the address. |
 | `NETD_IF_F_FORWARD` | `2` | Packets for other hosts arriving here may be forwarded. |
-| `NETD_IF_F_NAT` | `4` | Reserved: NAPT on traffic leaving here. |
+| `NETD_IF_F_NAT` | `4` | NAPT on traffic leaving here. |
 | `NETD_IF_F_LOOPBACK` | `8` | The loopback interface; read-only. |
 
 ### `NetdRouteOrigin` { #netdrouteorigin }
