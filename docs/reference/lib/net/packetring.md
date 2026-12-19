@@ -13,13 +13,13 @@ Single-producer, single-consumer ring of Ethernet frames between a NIC driver an
 | Name | Value | Description |
 |---|---|---|
 | <a id="nic_frame_size"></a>`NIC_FRAME_SIZE` | `1536` | Bytes per frame slot. |
-| <a id="nic_ring_depth"></a>`NIC_RING_DEPTH` | `16` | Slots per ring; one stays empty, so a ring holds NIC_RING_DEPTH - 1 frames. |
+| <a id="nic_ring_depth"></a>`NIC_RING_DEPTH` | `128` | Slots per ring; one stays empty, so a ring holds NIC_RING_DEPTH - 1 frames. |
 | <a id="nic_mtu"></a>`NIC_MTU` | `1500` | Largest IP packet in a frame. |
-| <a id="nic_ring_bytes"></a>`NIC_RING_BYTES` | `sizeof(NicRing)` | Size of one ring (24648 bytes). |
-| <a id="nic_ring_stride"></a>`NIC_RING_STRIDE` |  | Ring size rounded up to whole pages (28672 bytes). |
+| <a id="nic_ring_bytes"></a>`NIC_RING_BYTES` | `sizeof(NicRing)` | Size of one ring (197128 bytes). |
+| <a id="nic_ring_stride"></a>`NIC_RING_STRIDE` |  | Ring size rounded up to whole pages (200704 bytes). |
 | <a id="nic_rx_offset"></a>`NIC_RX_OFFSET` | `0u` | Offset of the rx ring in the shared memory. |
 | <a id="nic_tx_offset"></a>`NIC_TX_OFFSET` | `NIC_RING_STRIDE` | Offset of the tx ring in the shared memory. |
-| <a id="nic_shm_bytes"></a>`NIC_SHM_BYTES` | `(2u * NIC_RING_STRIDE)` | Size of the shared memory: 14 pages. |
+| <a id="nic_shm_bytes"></a>`NIC_SHM_BYTES` | `(2u * NIC_RING_STRIDE)` | Size of the shared memory: 98 pages. |
 
 ## Structures
 

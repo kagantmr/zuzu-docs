@@ -58,7 +58,9 @@ One-byte opcodes on netd's service port.
 | `NETD_ROUTE_GET` | `23` | Read one route table entry ([NetdGetRoute](#netdgetroute)); the reply is a [NetdRoute](#netdroute) or an [Err](../../../errors.md#err). |
 | `NETD_ROUTE_ADD` | `24` | Add or replace a static route ([NetdRouteReq](#netdroutereq)); the reply is an [Err](../../../errors.md#err). |
 | `NETD_ROUTE_DEL` | `25` | Delete static routes to a network ([NetdRouteReq](#netdroutereq)); the reply is an [Err](../../../errors.md#err). |
-| `NETD_OPCODE_COUNT` | `26` | Number of opcodes. |
+| `NETD_NAT_GET` | `26` | Read one NAT session ([NetdGetNat](#netdgetnat)); the reply is a [NetdNatEntry](#netdnatentry) or an [Err](../../../errors.md#err). |
+| `NETD_NAT_STATS` | `27` | Read the NAT counters; the reply is a [NetdNatStats](#netdnatstats). |
+| `NETD_OPCODE_COUNT` | `28` | Number of opcodes. |
 
 ### `NetdIfFlag` { #netdifflag }
 
@@ -81,6 +83,25 @@ Who installed a route, as NetdRoute.origin reports it.
 | `NETD_ROUTE_DHCP` | `1` | Learned from a DHCP lease. |
 | `NETD_ROUTE_STATIC` | `2` | Added by configuration; the only kind ADD and DEL touch. |
 | `NETD_ROUTE_LOOPBACK` | `3` | 127.0.0.0/8 via lo. |
+
+### `NetdNatOrigin` { #netdnatorigin }
+
+Who created a NAT mapping, as NetdNatEntry.origin reports it.
+
+| Name | Value | Description |
+|---|---|---|
+| `NETD_NAT_DYNAMIC` | `0` | An outbound packet. |
+| `NETD_NAT_RULE` | `1` | A port-forward rule. |
+
+### `NetdNatState` { #netdnatstate }
+
+NAT session state, as NetdNatEntry.state reports it.
+
+| Name | Value | Description |
+|---|---|---|
+| `NETD_NAT_NEW` | `0` | Opened; UDP and ICMP stay here. |
+| `NETD_NAT_ESTABLISHED` | `1` | TCP SYN+ACK came back. |
+| `NETD_NAT_CLOSING` | `2` | TCP FIN both ways, or a RST. |
 
 ## Structures
 
@@ -196,3 +217,46 @@ Request for NETD_ROUTE_ADD and NETD_ROUTE_DEL.
 | `prefix_len` | `uint32_t` | Prefix length, 0 to 32. |
 | `gateway` | [`Ipv4Addr`](../nettypes.md#ipv4addr) | ADD: next hop on the interface's subnet, or 0 for on-link. |
 | `metric` | `uint32_t` | ADD: preference among equal prefixes; lower wins. |
+
+### `NetdGetNat` { #netdgetnat }
+
+Request for NETD_NAT_GET: the first session at slot `index` or later.
+
+| Field | Type | Description |
+|---|---|---|
+| `op` | `uint8_t` | NETD_NAT_GET. |
+| `_pad` | `uint8_t` | Zero, so the first word never reads as a SOCK_* command. |
+| `index` | `uint32_t` | First slot to look at; 0 starts the walk. |
+
+### `NetdNatEntry` { #netdnatentry }
+
+One NAT session and its mapping, as NETD_NAT_GET returns it.
+
+| Field | Type | Description |
+|---|---|---|
+| `index` | `uint32_t` | Slot this session is in; ask for index + 1 to continue the walk. |
+| `proto` | `uint8_t` | IP protocol number. |
+| `origin` | `uint8_t` | [NetdNatOrigin](#netdnatorigin) of the mapping. |
+| `state` | `uint8_t` | [NetdNatState](#netdnatstate). |
+| `_pad` | `uint8_t` | Zero. |
+| `lan_ip` | [`Ipv4Addr`](../nettypes.md#ipv4addr) | Inside host. |
+| `lan_port` | `uint16_t` | Inside port or ICMP identifier, host order. |
+| `ext_port` | `uint16_t` | Port or identifier on the NAT address, host order. |
+| `rem_ip` | [`Ipv4Addr`](../nettypes.md#ipv4addr) | Remote host. |
+| `rem_port` | `uint16_t` | Remote port the session was opened to, host order; 0 for ICMP. |
+| `_pad2` | `uint16_t` | Zero. |
+| `expires_ms` | `uint32_t` | [Time](../../../types.md#time) left before the session expires. |
+
+### `NetdNatStats` { #netdnatstats }
+
+NAT counters, as NETD_NAT_STATS returns them.
+
+| Field | Type | Description |
+|---|---|---|
+| `out` | `uint32_t` | Packets translated outbound. |
+| `in` | `uint32_t` | Packets translated inbound. |
+| `filtered` | `uint32_t` | Inbound packets the restricted-cone filter dropped. |
+| `no_port` | `uint32_t` | Flows dropped because every NAT port was taken. |
+| `full` | `uint32_t` | Flows dropped because no session could be evicted. |
+| `sessions` | `uint32_t` | Sessions in use. |
+| `mappings` | `uint32_t` | Mappings in use. |
