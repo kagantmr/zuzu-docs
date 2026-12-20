@@ -26,7 +26,9 @@ Socket numbers are small integers local to the app, not handles.
 | <a id="sock_listen"></a>`SOCK_LISTEN` | `(SOCK_CMD_BASE + 5)` | Listen on a port. [SockRequest](#sockrequest) {sock, port, backlog}; TCP only. |
 | <a id="sock_connect"></a>`SOCK_CONNECT` | `(SOCK_CMD_BASE + 6)` | Connect to a peer. [SockRequest](#sockrequest) {sock, ip, port}; completes asynchronously. |
 | <a id="sock_accept"></a>`SOCK_ACCEPT` | `(SOCK_CMD_BASE + 7)` | Take a pending connection. [SockRequest](#sockrequest) {sock}; grants the new socket's memory object. Replies [SockOpenReply](#sockopenreply), or fails with ERR_BUFEMPTY if none is pending. |
+| <a id="sock_setopt"></a>`SOCK_SETOPT` | `(SOCK_CMD_BASE + 8)` | Set a socket option. [SockRequest](#sockrequest) {sock, a = [SockOpt](#sockopt), b = value}; UDP only. |
 | <a id="sock_close"></a>`SOCK_CLOSE` | `(SOCK_CMD_BASE + 9)` | Close a socket. [SockRequest](#sockrequest) {sock}. |
+| <a id="sock_ifindex_any"></a>`SOCK_IFINDEX_ANY` | `0xFFFFFFFFu` | Value for SOCK_OPT_IF_WEAK and SOCK_OPT_IF_STRONG that clears the affinity. |
 | <a id="sock_f_eof"></a>`SOCK_F_EOF` | `(1u << 0)` | SockShm::flags: the peer closed; the rx ring holds the last bytes. |
 | <a id="sock_f_tx_kick"></a>`SOCK_F_TX_KICK` | `(1u << 1)` | SockShm::flags: netd drained tx and wants a doorbell on the next write. |
 | <a id="sock_f_rx_kick"></a>`SOCK_F_RX_KICK` | `(1u << 2)` | SockShm::flags: rx was full; netd wants a doorbell after the app reads. |
@@ -46,6 +48,16 @@ Socket kind.
 |---|---|---|
 | `SOCK_KIND_TCP` | `1` | Stream socket. |
 | `SOCK_KIND_UDP` | `2` | Datagram socket. |
+
+### `SockOpt` { #sockopt }
+
+Socket options for SockSetOpt().
+
+| Name | Value | Description |
+|---|---|---|
+| `SOCK_OPT_IF_WEAK` | `1` | Weak interface affinity: value is an ifindex or SOCK_IFINDEX_ANY. Receives from every interface; broadcasts leave through this one; unicast is routed but carries this interface's address. |
+| `SOCK_OPT_IF_STRONG` | `2` | Strong interface affinity: value is an ifindex or SOCK_IFINDEX_ANY. Receives only what arrives on this interface and sends everything out of it. |
+| `SOCK_OPT_BROADCAST` | `3` | Nonzero allows sending to a broadcast address. |
 
 ### `SockState` { #sockstate }
 
@@ -143,11 +155,11 @@ Request for the commands that act on an open socket.
 
 | Field | Type | Description |
 |---|---|---|
-| `cmd` | `uint32_t` | SOCK_BIND, SOCK_LISTEN, SOCK_CONNECT, SOCK_ACCEPT or SOCK_CLOSE. |
+| `cmd` | `uint32_t` | SOCK_BIND, SOCK_LISTEN, SOCK_CONNECT, SOCK_ACCEPT, SOCK_SETOPT or SOCK_CLOSE. |
 | `session` | `uint32_t` | Session from [SockAttachReply](#sockattachreply). |
 | `sock` | `uint32_t` | netd's socket id. |
-| `a` | `uint32_t` | First argument: port (bind, listen) or IP address (connect). |
-| `b` | `uint32_t` | Second argument: backlog (listen) or port (connect). |
+| `a` | `uint32_t` | First argument: port (bind, listen), IP address (connect) or [SockOpt](#sockopt) (setopt). |
+| `b` | `uint32_t` | Second argument: backlog (listen), port (connect) or the option's value (setopt). |
 
 ## Functions
 
@@ -200,6 +212,28 @@ Binds a socket to a local port.
 | Error | Condition |
 |---|---|
 | [`ERR_BADARG`](../../errors.md#err_badarg) | `sock` is not an open socket. |
+
+### `SockSetOpt` { #socksetopt }
+
+```c
+Err SockSetOpt(int sock, uint32_t opt, uint32_t value);
+```
+
+Sets a socket option.
+
+| Parameter | Direction | Description |
+|---|---|---|
+| `sock` | in | Socket number. |
+| `opt` | in | A [SockOpt](#sockopt). |
+| `value` | in | The option's value. |
+
+**Returns:** ZUZU_OK, or an error code.
+
+| Error | Condition |
+|---|---|
+| [`ERR_BADARG`](../../errors.md#err_badarg) | `sock` is not an open socket, or `opt` is unknown. |
+| [`ERR_BADTYPE`](../../errors.md#err_badtype) | The socket is not UDP. |
+| [`ERR_NOENT`](../../errors.md#err_noent) | No usable interface has that ifindex. |
 
 ### `SockSendTo` { #socksendto }
 
